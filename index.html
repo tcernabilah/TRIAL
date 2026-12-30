@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Laporan OPR - SK Kompleks UDA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #b83a24;
+      --primary-dark: #942b19;
+      --cream: #f5f2e9;
+      --card: #ffffff;
+      --text: #222222;
+      --muted: #666666;
+      --border: #ddd6c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: #efeae0;
+      color: var(--text);
+      min-height: 100vh;
+    }
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+    .app-header img {
+      height: 62px;
+      width: auto;
+      background: #fff;
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .app-header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.3px; }
+    .app-header p { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: #fff;
+      padding: 10px 20px;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px 40px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Form Card */
+    .panel-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 18px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--cream);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .mb-4 { margin-bottom: 1rem; }
+    .text-center { text-align: center; }
+
+    @media (max-width: 768px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; color: #333; }
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cfc7b8;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fffdf9;
+    }
+    textarea { min-height: 92px; resize: vertical; line-height: 1.45; }
+    .template-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: #4b5563; color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+    /* Photo upload grid */
+    .photo-grid-upload {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    @media (max-width: 900px) { .photo-grid-upload { grid-template-columns: repeat(2, 1fr); } }
+    .photo-slot {
+      border: 1.5px dashed #c8bfb0;
+      border-radius: 8px;
+      padding: 8px;
+      background: #faf8f3;
+      text-align: center;
+    }
+    .photo-slot img {
+      width: 100%;
+      height: 75px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      display: none;
+    }
+    .photo-slot input { font-size: 0.7rem; width: 100%; }
+    .main-photo-preview {
+      max-height: 180px;
+      width: auto;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    /* Tab 2 Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .report-card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .report-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      background: #e5dfd3;
+    }
+    .report-card-body { padding: 14px; flex: 1; }
+    .badge {
+      display: inline-block;
+      background: var(--cream);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+    .report-card h3 { font-size: 1rem; margin-bottom: 6px; }
+    .report-card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #faf8f3;
+      border-top: 1px solid var(--border);
+    }
+
+    /* OPR A4 Preview (Matches Template Attachment) */
+    .opr-preview-wrapper {
+      background: #d8d3c8;
+      padding: 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    .print-content {
+      width: 210mm;
+      min-height: 297mm;
+      background: #f5f3ea;
+      margin: 0 auto;
+      padding: 8mm;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+      display: grid;
+      grid-template-columns: 47% 53%;
+      gap: 0;
+      color: #fff;
+      overflow: hidden;
+    }
+    .opr-left {
+      padding-right: 4mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .opr-collage {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5mm;
+      margin-bottom: 4mm;
+    }
+    .opr-collage .cell {
+      aspect-ratio: 4/3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e2dfd5;
+      border: 1.5px solid #fff;
+    }
+    .opr-collage .cell.slot-10 {
+      grid-column: 1 / span 2;
+      aspect-ratio: 16/7;
+    }
+    .opr-collage .cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .opr-orange-left {
+      background: #b83a24;
+      border-radius: 0 28px 28px 0;
+      margin-left: -8mm;
+      padding: 7mm 6mm 7mm 10mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5mm;
+    }
+    .opr-orange-left h4 {
+      font-size: 11.5pt;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 2.5mm;
+      letter-spacing: 0.4px;
+    }
+    .opr-orange-left ul {
+      padding-left: 16px;
+      font-size: 9pt;
+      line-height: 1.38;
+    }
+    .opr-orange-left li { margin-bottom: 2mm; }
+    .opr-signoff {
+      color: #222;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4mm;
+    }
+    .opr-qr {
+      width: 24mm;
+      height: 24mm;
+      border: 1px solid #bbb;
+      background: #fff;
+      padding: 2px;
+    }
+    .opr-sign-text {
+      text-align: center;
+      font-size: 9.5pt;
+      line-height: 1.4;
+      flex: 1;
+    }
+    .opr-right {
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+    }
+    .opr-logos {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 3mm;
+    }
+    .opr-logos img {
+      height: 17mm;
+      width: auto;
+      object-fit: contain;
+    }
+    .opr-title-big {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: #5c190e;
+      font-size: 27pt;
+      line-height: 1.05;
+      font-weight: 700;
+      text-align: left;
+      margin: 1mm 0;
+    }
+    .opr-school-bar {
+      background: #b83a24;
+      color: #fff;
+      padding: 2.2mm 4mm;
+      font-size: 10.5pt;
+      font-weight: 700;
+      margin-right: -8mm;
+      letter-spacing: 0.3px;
+    }
+    .opr-program-box {
+      background: #b83a24;
+      color: #fff;
+      padding: 5mm 5mm 4mm;
+      margin-right: -8mm;
+    }
+    .opr-program-box h2 {
+      font-size: 18pt;
+      font-weight: 800;
+      line-height: 1.1;
+      text-transform: uppercase;
+      margin-bottom: 3mm;
+    }
+    .opr-meta { font-size: 9pt; line-height: 1.45; }
+    .opr-meta strong { display: block; font-size: 8.5pt; opacity: 0.92; margin-top: 1.5mm; }
+    .opr-meta-bar {
+      margin-top: 3mm;
+      padding-top: 2mm;
+      border-top: 1px solid rgba(255,255,255,0.45);
+      font-size: 8.8pt;
+      font-weight: 700;
+    }
+    .opr-main-img-box {
+      width: calc(100% + 8mm);
+      height: 76mm;
+      overflow: hidden;
+      background: #e2dfd5;
+      border: 1.5px solid #fff;
+    }
+    .opr-main-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .opr-rumusan-box {
+      background: #b83a24;
+      color: #fff;
+      padding: 5mm;
+      margin-right: -8mm;
+      flex: 1;
+      font-size: 9pt;
+      line-height: 1.38;
+    }
+    .opr-rumusan-box h4 {
+      font-size: 11.5pt;
+      font-weight: 800;
+      margin-bottom: 2.5mm;
+    }
+    .opr-rumusan-box .r-label {
+      font-weight: 800;
+      margin-top: 2.5mm;
+      font-size: 9pt;
+    }
+
+    /* Loading & Toast */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      flex-direction: column;
+      color: #fff;
+      gap: 12px;
+      font-weight: 700;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      z-index: 10000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      display: none;
+    }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <img src="https://iili.io/KFFYc5to.png" alt="Logo SK Kompleks UDA" />
+    <div>
+      <h1>SISTEM LAPORAN ONE PAGE REPORT (OPR)</h1>
+      <p>Sekolah Kebangsaan Kompleks UDA &bull; Rekod Program &amp; Penjana Cetakan A4</p>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)">TAB 1 : BORANG LAPORAN PROGRAM</button>
+    <button class="tab-btn" onclick="switchTab('tab2', this)">TAB 2 : PENJANA LAPORAN OPR</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: BORANG -->
+    <section id="tab1" class="tab-panel active">
+      <div class="panel-card">
+        <form id="oprForm">
+          <input type="hidden" id="editId" value="" />
+          <div class="section-title">Maklumat Asas Program</div>
+          <div class="grid-2 mb-4">
+            <div>
+              <label for="namaProgram">Nama Program *</label>
+              <input type="text" id="namaProgram" required placeholder="Contoh: Program Jom Membaca 2026" />
+            </div>
+            <div>
+              <label for="anjuran">Anjuran *</label>
+              <select id="anjuran" required>
+                <option value="">-- Pilih Penganjur --</option>
+                <option value="UNIT KURIKULUM">UNIT KURIKULUM</option>
+                <option value="UNIT HAL EHWAL MURID">UNIT HAL EHWAL MURID</option>
+                <option value="UNIT KOKURIKULUM">UNIT KOKURIKULUM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3 mb-4">
+            <div>
+              <label for="sasaran">Sasaran / Bilangan Peserta *</label>
+              <input type="text" id="sasaran" required placeholder="Contoh: 250 Orang Murid Tahap 2" />
+            </div>
+            <div>
+              <label for="tarikhMula">Tarikh Mula *</label>
+              <input type="date" id="tarikhMula" required />
+            </div>
+            <div>
+              <label for="tarikhAkhir">Tarikh Akhir *</label>
+              <input type="date" id="tarikhAkhir" required />
+            </div>
+          </div>
+
+          <div class="grid-3 mb-4">
+            <div>
+              <label for="masa">Masa</label>
+              <input type="text" id="masa" placeholder="Contoh: 8.00 pagi – 1.00 tengah hari" />
+            </div>
+            <div>
+              <label for="tempat">Tempat *</label>
+              <input type="text" id="tempat" required placeholder="Contoh: Dewan Seri UDA" />
+            </div>
+            <div>
+              <label for="guruBesar">Nama Guru Besar (Pengesahan)</label>
+              <input type="text" id="guruBesar" value="Guru Besar SK Kompleks UDA" />
+            </div>
+          </div>
+
+          <div class="section-title">Objektif &amp; Aktiviti Program</div>
+          <div class="grid-2 mb-4">
+            <div>
+              <label for="objektif">Objektif Program (satu baris satu poin)</label>
+              <textarea id="objektif" placeholder="Meningkatkan minat murid terhadap pembelajaran.&#10;Memupuk nilai kerjasama dalam kalangan warga sekolah."></textarea>
+            </div>
+            <div>
+              <label for="aktiviti">Aktiviti Program (satu baris satu poin)</label>
+              <textarea id="aktiviti" placeholder="Taklimat dan pendaftaran peserta.&#10;Bengkel interaktif mengikut kumpulan.&#10;Majlis penutupan dan penyampaian sijil."></textarea>
+            </div>
+          </div>
+
+          <div class="section-title">Rumusan (Auto-Jana 300 Ayat Template — Boleh Diedit)</div>
+          <div class="grid-3 mb-4">
+            <div>
+              <div class="template-bar">
+                <label for="kekuatan" style="margin:0;">Kekuatan (100 Template)</label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="generateTemplate('kekuatan')">Jana</button>
+              </div>
+              <textarea id="kekuatan" placeholder="Klik Jana atau taip sendiri..."></textarea>
+            </div>
+            <div>
+              <div class="template-bar">
+                <label for="kelemahan" style="margin:0;">Kelemahan (100 Template)</label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="generateTemplate('kelemahan')">Jana</button>
+              </div>
+              <textarea id="kelemahan" placeholder="Klik Jana atau taip sendiri..."></textarea>
+            </div>
+            <div>
+              <div class="template-bar">
+                <label for="penambahbaikan" style="margin:0;">Penambahbaikan (100 Template)</label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="generateTemplate('penambahbaikan')">Jana</button>
+              </div>
+              <textarea id="penambahbaikan" placeholder="Klik Jana atau taip sendiri..."></textarea>
+            </div>
+          </div>
+          <div class="mb-4">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="generateAllTemplates()">Jana Semua Rumusan Automatik</button>
+          </div>
+
+          <div class="section-title">Muat Naik Gambar (1 Gambar Utama &amp; 10 Gambar Kecil)</div>
+          <div class="mb-4">
+            <label for="gambarUtamaInput">Gambar Utama (Paparan Besar)</label>
+            <input type="file" id="gambarUtamaInput" accept="image/*" onchange="handleMainImage(this)" />
+            <img id="mainPreview" class="main-photo-preview" alt="Pratonton Utama" />
+          </div>
+
+          <label>10 Gambar Kecil (Kolaj OPR)</label>
+          <div class="photo-grid-upload" id="smallPhotoSlots"></div>
+
+          <div class="mb-4" style="margin-top:22px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" id="btnSimpan" class="btn btn-primary">Simpan Laporan</button>
+            <button type="button" class="btn btn-outline" onclick="resetForm()">Kosongkan Borang</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: PENJANA OPR -->
+    <section id="tab2" class="tab-panel">
+      <div class="panel-card mb-4">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 style="font-size:1.1rem; color:var(--primary);">Senarai Laporan Tersimpan</h2>
+          <button class="btn btn-outline btn-sm" onclick="loadReports()">Muat Semula dari Google Sheets</button>
+        </div>
+        <div id="cardsContainer" class="cards-grid"></div>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 style="font-size:1.1rem; color:var(--primary);">Pratonton One Page Report (A4 Potret)</h2>
+          <button class="btn btn-primary" onclick="printReport()">Cetak Laporan OPR</button>
+        </div>
+        <div class="opr-preview-wrapper">
+          <div class="print-content" id="oprPrintArea">
+            <div class="opr-left">
+              <div class="opr-collage" id="oprCollage"></div>
+              <div class="opr-orange-left">
+                <div>
+                  <h4>OBJEKTIF PROGRAM</h4>
+                  <ul id="oprObjektif"><li>Sila pilih laporan dari senarai kad di atas.</li></ul>
+                </div>
+                <div>
+                  <h4>AKTIVITI PROGRAM</h4>
+                  <ul id="oprAktiviti"><li>Tiada rekod dipilih.</li></ul>
+                </div>
+              </div>
+              <div class="opr-signoff">
+                <img id="oprQr" class="opr-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=SK-KOMPLEKS-UDA-OPR" alt="QR Code" />
+                <div class="opr-sign-text">
+                  <div>Disahkan oleh:</div>
+                  <div style="margin:10mm 0 1mm; border-bottom:1px dotted #333; width:85%; margin-left:auto; margin-right:auto;"></div>
+                  <div id="oprGuruBesar" style="font-weight:700;">(Nama)</div>
+                  <div>Guru Besar</div>
+                </div>
+              </div>
+            </div>
+            <div class="opr-right">
+              <div class="opr-logos">
+                <img src="https://iili.io/KFFYc5to.png" alt="Logo SK Kompleks UDA" />
+              </div>
+              <div class="opr-title-big">One Page<br />Report (OPR)</div>
+              <div class="opr-school-bar">SEKOLAH KEBANGSAAN KOMPLEKS UDA</div>
+              <div class="opr-program-box">
+                <h2 id="oprNama">NAMA PROGRAM</h2>
+                <div class="opr-meta">
+                  <strong>ANJURAN</strong>
+                  <span id="oprAnjuran">-</span>
+                  <strong>BILANGAN PESERTA / SASARAN</strong>
+                  <span id="oprSasaran">-</span>
+                  <div class="opr-meta-bar" id="oprMetaBar">TARIKH &nbsp;|&nbsp; MASA &nbsp;|&nbsp; TEMPAT</div>
+                </div>
+              </div>
+              <div class="opr-main-img-box">
+                <img id="oprMainImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='360'%3E%3Crect width='100%25' height='100%25' fill='%23e2dfd5'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23777' font-family='Arial' font-size='20'%3EGambar Utama%3C/text%3E%3C/svg%3E" alt="Gambar Utama" />
+              </div>
+              <div class="opr-rumusan-box">
+                <h4>RUMUSAN</h4>
+                <div class="r-label">&bull; KEKUATAN PROGRAM</div>
+                <div id="oprKekuatan">-</div>
+                <div class="r-label">&bull; KELEMAHAN PROGRAM</div>
+                <div id="oprKelemahan">-</div>
+                <div class="r-label">&bull; PENAMBAHBAIKAN</div>
+                <div id="oprPenambahbaikan">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div id="loadingText">Memproses...</div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyqNO5CFL0hy406OXBTtrt9VTt6NoD7czJ5fx6zignyNsW0l__L3rVRElOWBHVqdVsJAQ/exec';
+
+    let allReports = [];
+    let mainPhotoData = '';
+    let smallPhotosData = new Array(10).fill('');
+    let isSubmitting = false;
+
+    // 300 AYAT TEMPLATE (100 Kekuatan, 100 Kelemahan, 100 Penambahbaikan)
+    const kekuatanBase = [
+      'Komitmen tinggi daripada barisan guru dan jawatankuasa pelaksana',
+      'Penglibatan aktif dan memberangsangkan daripada semua murid',
+      'Perancangan program yang tersusun dan mengikut jadual yang ditetapkan',
+      'Kerjasama padu antara warga sekolah dan komuniti setempat',
+      'Pengurusan masa yang cekap sepanjang aktiviti berlangsung',
+      'Penyediaan bahan dan peralatan yang lengkap serta mencukupi',
+      'Disiplin murid yang terkawal dan sangat baik sepanjang program',
+      'Kepelbagaian aktiviti yang menarik minat dan tumpuan peserta',
+      'Sokongan padu daripada pihak pentadbir sekolah',
+      'Penggunaan teknologi dan bahan bantu mengajar yang berkesan'
+    ];
+    const kekuatanEnd = [
+      'berjaya memastikan objektif utama program tercapai sepenuhnya.',
+      'memberikan impak positif kepada pembangunan sahsiah murid.',
+      'melancarkan perjalanan majlis dari awal hingga akhir.',
+      'meningkatkan keyakinan diri murid dalam menyertai aktiviti.',
+      'mewujudkan suasana pembelajaran yang menyeronokkan dan kondusif.',
+      'membantu murid memahami pengisian program dengan lebih jelas.',
+      'menjadikan program ini berjalan dengan lancar tanpa sebarang gangguan.',
+      'memupuk semangat kerja berpasukan dalam kalangan peserta.',
+      'menyerlahkan bakat dan potensi terpendam murid.',
+      'mendapat maklum balas yang sangat positif daripada semua pihak.'
+    ];
+
+    const kelemahanBase = [
+      'Masa yang diperuntukkan bagi sesi aktiviti utama',
+      'Sistem siar raya (PA sistem) di lokasi program',
+      'Kawalan pergerakan murid semasa pertukaran sesi',
+      'Ruang kawasan pelaksanaan aktiviti yang agak terhad',
+      'Kehadiran sebilangan kecil peserta pada awal pendaftaran',
+      'Pengagihan bahan edaran kepada kumpulan besar',
+      'Faktor cuaca yang kurang menentu pada waktu pelaksanaan',
+      'Capaian internet di kawasan program untuk paparan digital',
+      'Bilangan fasilitator bagi setiap kumpulan murid',
+      'Persiapan teknikal slide persembahan pada peringkat awal'
+    ];
+    const kelemahanEnd = [
+      'agak terhad dan menyebabkan beberapa aktiviti terpaksa dipendekkan.',
+      'mengalami gangguan teknikal kecil yang sedikit menjejaskan kelancaran.',
+      'memerlukan pemantauan lebih rapi daripada guru bertugas.',
+      'menyukarkan pergerakan bebas peserta dalam kumpulan besar.',
+      'lewat sedikit daripada masa yang telah dijadualkan.',
+      'mengambil masa yang lebih lama daripada perancangan asal.',
+      'memaksa pihak penganjur membuat penyesuaian lokasi secara segera.',
+      'kurang stabil sehingga mengganggu sebahagian paparan video.',
+      'perlu ditambah bagi memastikan bimbingan yang lebih menyeluruh.',
+      'memerlukan semakan awal sebelum majlis bermula.'
+    ];
+
+    const penambahbaikanBase = [
+      'Memanjangkan tempoh masa pelaksanaan program pada masa akan datang',
+      'Membuat semakan dan ujian peralatan teknikal sehari sebelum program',
+      'Menambah bilangan guru pembimbing dan fasilitator bertugas',
+      'Memilih lokasi alternatif yang lebih luas dan selesa',
+      'Menyediakan pelan kontingensi bagi menghadapi perubahan cuaca',
+      'Memastikan taklimat awal yang lebih jelas diberikan kepada peserta',
+      'Menyediakan bahan edaran dalam format digital sebagai sokongan tambahan',
+      'Mengadakan mesyuarat penyelarasan lebih awal bersama semua AJK',
+      'Menyediakan sistem pendaftaran yang lebih pantas dan tersusun',
+      'Meningkatkan liputan hebahan program kepada ibu bapa dan warga sekolah'
+    ];
+    const penambahbaikanEnd = [
+      'agar setiap pengisian dapat dilaksanakan dengan lebih mendalam.',
+      'supaya sebarang gangguan dapat dielakkan semasa hari kejadian.',
+      'bagi menjamin kelancaran aktiviti dan keselamatan semua murid.',
+      'untuk memberi keselesaan optimum kepada seluruh peserta.',
+      'supaya perjalanan program tidak tergendala jika berlaku hujan.',
+      'bagi meningkatkan kefahaman dan penglibatan aktif murid.',
+      'sebagai langkah penjimatan serta rujukan pantas peserta.',
+      'agar pembahagian tugas lebih jelas dan berkesan.',
+      'untuk memastikan program bermula tepat pada waktunya.',
+      'supaya sokongan dan kehadiran peserta mencapai tahap maksimum.'
+    ];
+
+    const TEMPLATES = {
+      kekuatan: [],
+      kelemahan: [],
+      penambahbaikan: []
+    };
+    for (let i = 0; i < 10; i++) {
+      for (let j = 0; j < 10; j++) {
+        TEMPLATES.kekuatan.push(`${kekuatanBase[i]} ${kekuatanEnd[j]}`);
+        TEMPLATES.kelemahan.push(`${kelemahanBase[i]} ${kelemahanEnd[j]}`);
+        TEMPLATES.penambahbaikan.push(`${penambahbaikanBase[i]} ${penambahbaikanEnd[j]}`);
+      }
+    }
+
+    function generateTemplate(field) {
+      const list = TEMPLATES[field];
+      const pick = list[Math.floor(Math.random() * list.length)];
+      document.getElementById(field).value = pick;
+    }
+
+    function generateAllTemplates() {
+      generateTemplate('kekuatan');
+      generateTemplate('kelemahan');
+      generateTemplate('penambahbaikan');
+    }
+
+    // Build 10 small photo slots
+    function initSmallPhotoSlots() {
+      const container = document.getElementById('smallPhotoSlots');
+      container.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        container.innerHTML += `
+          <div class="photo-slot">
+            <img id="smallPreview_${i}" alt="Gambar ${i + 1}" />
+            <div style="font-size:0.75rem; font-weight:700; margin-bottom:4px;">Gambar ${i + 1}</div>
+            <input type="file" accept="image/*" onchange="handleSmallImage(this, ${i})" />
+          </div>
+        `;
+      }
+    }
+
+    function compressImage(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleMainImage(input) {
+      if (!input.files || !input.files[0]) return;
+      mainPhotoData = await compressImage(input.files[0], 1100, 0.78);
+      const preview = document.getElementById('mainPreview');
+      preview.src = mainPhotoData;
+      preview.style.display = 'block';
+    }
+
+    async function handleSmallImage(input, index) {
+      if (!input.files || !input.files[0]) return;
+      smallPhotosData[index] = await compressImage(input.files[0], 700, 0.72);
+      const preview = document.getElementById('smallPreview_' + index);
+      preview.src = smallPhotosData[index];
+      preview.style.display = 'block';
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function showLoading(text = 'Memproses...') {
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingOverlay').style.display = 'flex';
+    }
+    function hideLoading() {
+      document.getElementById('loadingOverlay').style.display = 'none';
+    }
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    function resetForm() {
+      document.getElementById('oprForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('btnSimpan').textContent = 'Simpan Laporan';
+      mainPhotoData = '';
+      smallPhotosData = new Array(10).fill('');
+      document.getElementById('mainPreview').style.display = 'none';
+      for (let i = 0; i < 10; i++) {
+        const el = document.getElementById('smallPreview_' + i);
+        if (el) el.style.display = 'none';
+      }
+    }
+
+    // Load data from Google Sheets
+    async function loadReports() {
+      showLoading('Memuatkan data daripada Google Sheets...');
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + '?action=getAll');
+        const json = await res.json();
+        if (json.status === 'success') {
+          allReports = json.data || [];
+          renderCards();
+          if (allReports.length > 0) renderOPR(allReports[0]);
+        } else {
+          showToast('Gagal memuatkan data: ' + (json.message || ''), 'error');
+        }
+      } catch (err) {
+        showToast('Ralat sambungan ke Google Sheets.', 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function formatDisplayDate(d1, d2) {
+      if (!d1) return '-';
+      const fmt = s => {
+        const parts = s.split('-');
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : s;
+      };
+      if (!d2 || d1 === d2) return fmt(d1);
+      return `${fmt(d1)} - ${fmt(d2)}`;
+    }
+
+    function renderCards() {
+      const box = document.getElementById('cardsContainer');
+      if (!allReports.length) {
+        box.innerHTML = '<p style="color:#666;">Tiada laporan disimpan lagi.</p>';
+        return;
+      }
+      box.innerHTML = allReports.map((r, idx) => `
+        <div class="report-card">
+          <img src="${r.gambarUtama || 'https://iili.io/KFFYc5to.png'}" alt="${r.namaProgram}" />
+          <div class="report-card-body">
+            <span class="badge">${r.anjuran || '-'}</span>
+            <h3>${r.namaProgram || '-'}</h3>
+            <p><strong>Tarikh:</strong> ${formatDisplayDate(r.tarikhMula, r.tarikhAkhir)}</p>
+            <p><strong>Tempat:</strong> ${r.tempat || '-'}</p>
+            <p><strong>Sasaran:</strong> ${r.sasaran || '-'}</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="previewByIndex(${idx})">Pratonton</button>
+            <button class="btn btn-outline btn-sm" onclick="editByIndex(${idx})">Kemaskini</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function previewByIndex(idx) {
+      const r = allReports[idx];
+      if (!r) return;
+      renderOPR(r);
+      document.getElementById('oprPrintArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function editByIndex(idx) {
+      const r = allReports[idx];
+      if (!r) return;
+      document.getElementById('editId').value = r.id;
+      document.getElementById('namaProgram').value = r.namaProgram;
+      document.getElementById('anjuran').value = r.anjuran;
+      document.getElementById('sasaran').value = r.sasaran;
+      document.getElementById('tarikhMula').value = r.tarikhMula;
+      document.getElementById('tarikhAkhir').value = r.tarikhAkhir;
+      document.getElementById('masa').value = r.masa;
+      document.getElementById('tempat').value = r.tempat;
+      document.getElementById('guruBesar').value = r.guruBesar;
+      document.getElementById('objektif').value = r.objektif;
+      document.getElementById('aktiviti').value = r.aktiviti;
+      document.getElementById('kekuatan').value = r.kekuatan;
+      document.getElementById('kelemahan').value = r.kelemahan;
+      document.getElementById('penambahbaikan').value = r.penambahbaikan;
+
+      mainPhotoData = r.gambarUtama || '';
+      const mp = document.getElementById('mainPreview');
+      if (mainPhotoData) { mp.src = mainPhotoData; mp.style.display = 'block'; } else { mp.style.display = 'none'; }
+
+      smallPhotosData = new Array(10).fill('');
+      (r.gambarKecil || []).forEach((url, i) => {
+        if (i < 10 && url) {
+          smallPhotosData[i] = url;
+          const sp = document.getElementById('smallPreview_' + i);
+          if (sp) { sp.src = url; sp.style.display = 'block'; }
+        }
+      });
+
+      document.getElementById('btnSimpan').textContent = 'Kemaskini Laporan';
+      switchTab('tab1', document.querySelectorAll('.tab-btn')[0]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderOPR(r) {
+      document.getElementById('oprNama').textContent = r.namaProgram || 'NAMA PROGRAM';
+      document.getElementById('oprAnjuran').textContent = r.anjuran || '-';
+      document.getElementById('oprSasaran').textContent = r.sasaran || '-';
+      document.getElementById('oprMetaBar').innerHTML =
+        `${formatDisplayDate(r.tarikhMula, r.tarikhAkhir)} &nbsp;|&nbsp; ${r.masa || '-'} &nbsp;|&nbsp; ${r.tempat || '-'}`;
+      document.getElementById('oprGuruBesar').textContent = r.guruBesar ? `(${r.guruBesar})` : '(Nama)';
+      document.getElementById('oprKekuatan').textContent = r.kekuatan || '-';
+      document.getElementById('oprKelemahan').textContent = r.kelemahan || '-';
+      document.getElementById('oprPenambahbaikan').textContent = r.penambahbaikan || '-';
+
+      const objLines = (r.objektif || '').split('\n').map(s => s.trim()).filter(Boolean);
+      document.getElementById('oprObjektif').innerHTML = objLines.length
+        ? objLines.map(s => `<li>${s}</li>`).join('')
+        : '<li>-</li>';
+
+      const actLines = (r.aktiviti || '').split('\n').map(s => s.trim()).filter(Boolean);
+      document.getElementById('oprAktiviti').innerHTML = actLines.length
+        ? actLines.map(s => `<li>${s}</li>`).join('')
+        : '<li>-</li>';
+
+      if (r.gambarUtama) {
+        document.getElementById('oprMainImg').src = r.gambarUtama;
+      }
+
+      const collage = document.getElementById('oprCollage');
+      const imgs = Array.isArray(r.gambarKecil) ? r.gambarKecil : [];
+      const placeholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150'%3E%3Crect width='100%25' height='100%25' fill='%23dcd8cc'/%3E%3C/svg%3E";
+      collage.innerHTML = Array.from({ length: 10 }).map((_, i) => `
+        <div class="cell ${i === 9 ? 'slot-10' : ''}">
+          <img src="${imgs[i] || placeholder}" alt="Foto ${i + 1}" />
+        </div>
+      `).join('');
+
+      document.getElementById('oprQr').src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(r.id + ' - ' + r.namaProgram)}`;
+    }
+
+    // Submit form (anti double submit)
+    document.getElementById('oprForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
+      const btn = document.getElementById('btnSimpan');
+      btn.disabled = true;
+      showLoading('Menyimpan laporan dan memuat naik gambar ke Google Drive...');
+
+      const payload = {
+        id: document.getElementById('editId').value,
+        namaProgram: document.getElementById('namaProgram').value.trim(),
+        anjuran: document.getElementById('anjuran').value,
+        sasaran: document.getElementById('sasaran').value.trim(),
+        tarikhMula: document.getElementById('tarikhMula').value,
+        tarikhAkhir: document.getElementById('tarikhAkhir').value,
+        masa: document.getElementById('masa').value.trim(),
+        tempat: document.getElementById('tempat').value.trim(),
+        guruBesar: document.getElementById('guruBesar').value.trim(),
+        objektif: document.getElementById('objektif').value.trim(),
+        aktiviti: document.getElementById('aktiviti').value.trim(),
+        kekuatan: document.getElementById('kekuatan').value.trim(),
+        kelemahan: document.getElementById('kelemahan').value.trim(),
+        penambahbaikan: document.getElementById('penambahbaikan').value.trim(),
+        gambarUtama: mainPhotoData,
+        gambarKecil: smallPhotosData
+      };
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          showToast(json.message || 'Berjaya disimpan!', 'success');
+          resetForm();
+          await loadReports();
+          switchTab('tab2', document.querySelectorAll('.tab-btn')[1]);
+        } else {
+          showToast('Gagal menyimpan: ' + (json.message || ''), 'error');
+        }
+      } catch (err) {
+        showToast('Ralat semasa menghantar data.', 'error');
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
+        hideLoading();
+      }
+    });
+
+    // Print Function (A4 Portrait, exact specifications)
+    function printReport() {
+      const content = document.querySelector('.print-content').outerHTML;
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Cetak Laporan OPR - SK Kompleks UDA</title>
+          <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { font-family: 'Inter', Arial, sans-serif; background: #fff; margin: 0; padding: 0; }
+            .mb-4 { margin-bottom: 1rem; }
+            .text-center { text-align: center; }
+            .grid-cols-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .print-content {
+              width: 210mm;
+              min-height: 297mm;
+              background: #f5f3ea;
+              margin: 0 auto;
+              padding: 8mm;
+              display: grid;
+              grid-template-columns: 47% 53%;
+              color: #fff;
+              overflow: hidden;
+            }
+            .opr-left { padding-right: 4mm; display: flex; flex-direction: column; justify-content: space-between; }
+            .opr-collage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm; margin-bottom: 4mm; }
+            .opr-collage .cell { aspect-ratio: 4/3; border-radius: 8px; overflow: hidden; background: #e2dfd5; border: 1.5px solid #fff; }
+            .opr-collage .cell.slot-10 { grid-column: 1 / span 2; aspect-ratio: 16/7; }
+            .opr-collage .cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+            .opr-orange-left { background: #b83a24; border-radius: 0 28px 28px 0; margin-left: -8mm; padding: 7mm 6mm 7mm 10mm; flex: 1; display: flex; flex-direction: column; gap: 5mm; }
+            .opr-orange-left h4 { font-size: 11.5pt; font-weight: 800; text-align: center; margin-bottom: 2.5mm; }
+            .opr-orange-left ul { padding-left: 16px; font-size: 9pt; line-height: 1.38; }
+            .opr-orange-left li { margin-bottom: 2mm; }
+            .opr-signoff { color: #222; display: flex; align-items: center; justify-content: space-between; padding-top: 4mm; }
+            .opr-qr { width: 24mm; height: 24mm; border: 1px solid #bbb; background: #fff; padding: 2px; }
+            .opr-sign-text { text-align: center; font-size: 9.5pt; line-height: 1.4; flex: 1; }
+            .opr-right { display: flex; flex-direction: column; gap: 3mm; }
+            .opr-logos { display: flex; justify-content: flex-end; align-items: center; gap: 3mm; }
+            .opr-logos img { height: 17mm; width: auto; object-fit: contain; }
+            .opr-title-big { font-family: 'Playfair Display', Georgia, serif; color: #5c190e; font-size: 27pt; line-height: 1.05; font-weight: 700; margin: 1mm 0; }
+            .opr-school-bar { background: #b83a24; color: #fff; padding: 2.2mm 4mm; font-size: 10.5pt; font-weight: 700; margin-right: -8mm; }
+            .opr-program-box { background: #b83a24; color: #fff; padding: 5mm 5mm 4mm; margin-right: -8mm; }
+            .opr-program-box h2 { font-size: 18pt; font-weight: 800; line-height: 1.1; text-transform: uppercase; margin-bottom: 3mm; }
+            .opr-meta { font-size: 9pt; line-height: 1.45; }
+            .opr-meta strong { display: block; font-size: 8.5pt; opacity: 0.92; margin-top: 1.5mm; }
+            .opr-meta-bar { margin-top: 3mm; padding-top: 2mm; border-top: 1px solid rgba(255,255,255,0.45); font-size: 8.8pt; font-weight: 700; }
+            .opr-main-img-box { width: calc(100% + 8mm); height: 76mm; overflow: hidden; background: #e2dfd5; border: 1.5px solid #fff; }
+            .opr-main-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+            .opr-rumusan-box { background: #b83a24; color: #fff; padding: 5mm; margin-right: -8mm; flex: 1; font-size: 9pt; line-height: 1.38; }
+            .opr-rumusan-box h4 { font-size: 11.5pt; font-weight: 800; margin-bottom: 2.5mm; }
+            .opr-rumusan-box .r-label { font-weight: 800; margin-top: 2.5mm; font-size: 9pt; }
+            @page { size: A4 portrait; margin: 0; }
+            @media print {
+              body { margin: 0; padding: 0; }
+              .print-content { width: 210mm; min-height: 297mm; page-break-after: avoid; }
+            }
+          </style>
+        </head>
+        <body>
+          ${content}
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => { printWindow.print(); }, 450);
+    }
+
+    initSmallPhotoSlots();
+    loadReports();
+  </script>
+</body>
+</html>
